@@ -1,5 +1,23 @@
 # invoice_management_fe
 
+## Deploy to Windows EC2 with GitHub Actions
+
+The workflow in `.github/workflows/deploy-windows-ec2.yml` builds the Vite app on pushes to `main` and deploys `dist/` to IIS. Deployment runs on a self-hosted GitHub Actions runner installed on the Windows EC2 instance, so the instance does not need inbound SSH or WinRM access from GitHub-hosted runners.
+
+### One-time EC2 setup
+
+1. Install IIS and the IIS URL Rewrite module. The rewrite module is needed for client-side routes; `public/web.config` is copied into the build output.
+2. Create an IIS site whose physical path is the directory where the app will be deployed, for example `C:\inetpub\wwwroot\invoice-management`.
+3. In the GitHub repository, open **Settings > Actions > Runners > New self-hosted runner**, select Windows x64, and follow GitHub's generated instructions on the EC2 instance. Configure the runner with the additional label `ec2-deploy` and install it as a Windows service.
+4. Ensure the Windows account running the runner service has permission to modify the IIS site's physical directory.
+5. In **Settings > Secrets and variables > Actions > Variables**, create `IIS_SITE_PATH` with the site's absolute physical path, such as `C:\inetpub\wwwroot\invoice-management`.
+6. Push or merge a change to `main`, or start the workflow manually from the **Actions** tab.
+
+Only allow trusted maintainers to update code that can run on this self-hosted runner. The deployment uses `/MIR` to keep the IIS directory synchronized with the latest build, including removing files that are no longer in the build output.
+
+## Getting started
+# invoice_management_fe
+
 
 
 ## Getting started
